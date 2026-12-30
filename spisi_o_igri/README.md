@@ -19,6 +19,7 @@ Otvori http://localhost:5173. Za igru na mobitelu spoji ga na isti Wi-Fi i otvor
 |---|---|
 | `npm test` | testovi kretanja, borbe, trgovine, novčića, spremanja i prolaza cijelog levela |
 | `npm run build` | provjera tipova i gotova igra u mapi `dist` |
+| `npm run objavi` | gradi igru i objavljuje je na web stranici (grana `gh-pages`) |
 | `npm run levels` | ponovno gradi levele svih svjetova iz `tools/levels` (ručno uređene preskače) |
 
 ## Kontrole

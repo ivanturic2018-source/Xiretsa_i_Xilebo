@@ -2,6 +2,8 @@
 
 2D platformer u pregledniku, za igrače svih uzrasta: devet svjetova, 91 level, dva junaka koji se mijenjaju u hodu. Igra je na hrvatskom i radi na računalu (tipkovnica, miš, gamepad) i mobitelu.
 
+**Igraj odmah:** https://ivanturic2018-source.github.io/Xiretsa_i_Xilebo/
+
 ## Pokretanje
 
 Potreban je [Node.js](https://nodejs.org) 22 ili noviji.
