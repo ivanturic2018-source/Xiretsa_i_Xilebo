@@ -156,6 +156,8 @@ h2 { font-size: clamp(46px, 11vh, 88px); text-align: center; color: var(--zlato)
 
 .samo-citac { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .nova { position: absolute; right: calc(var(--rub-d) + 4px); bottom: var(--rub-b); color: var(--tekst); text-shadow: 0 2px var(--noc), 0 0 6px var(--noc); }
+/* Na mobitelu i tabletu stoji dolje lijevo, dalje od gumba izbornika. */
+@media (pointer: coarse), (max-height: 480px) { .nova { position: fixed; left: calc(var(--rub-l) + 4px); right: auto; } }
 
 /* Trgovina */
 .trgovina { gap: clamp(8px, 2.6vh, 26px) !important; }

@@ -105,7 +105,7 @@ export class Ui {
         <h2 class="pobjeda"></h2>
         <dl class="rezultat"><div><dt>Sesterciji</dt><dd data-r="coins"></dd></div><div><dt>Amuleti</dt><dd data-r="amulets"></dd></div><div><dt>Vrijeme</dt><dd data-r="time"></dd></div></dl>
         <p class="nagrada"></p>
-        <nav><button class="daska" data-act="shop">Otvori trgovinu</button><button class="daska" data-act="next-level">Sljedeći level</button><button class="daska" data-act="map">Karta</button><button class="daska" data-act="restart">Igraj ponovno</button></nav>
+        <nav><button class="daska" data-act="shop">Otvori trgovinu</button><button class="daska" data-act="next-level">Sljedeći level</button><button class="daska" data-act="map">Karta</button><button class="daska" data-act="restart">Igraj ponovno</button><button class="daska" data-act="main-menu">Nova igra od početka</button></nav>
       </section>
       <output class="fps" hidden></output>
       <div class="zavjesa" aria-hidden="true"></div>
@@ -192,9 +192,12 @@ export class Ui {
   levelDone(seconds: number, reward: number) {
     this.reward = reward;
     const world = worldOf(app.level), last = world.levels[world.levels.length - 1].id === app.level;
+    // Zadnji level cijele igre: napredak se vraća na nulu, pa se sve može igrati ispočetka.
+    this.total = nextLevel(app.level) ? null : app.progress.completeGame();
     if (last && app.progress.firstTime(`${world.id}-kraj`)) this.playStory(world.outro, () => this.showWin(seconds)); else this.showWin(seconds);
   }
   private reward = 0;
+  private total: { coins: number; amulets: number } | null = null;
 
   // ---------- HUD ----------
 
@@ -377,6 +380,15 @@ export class Ui {
     for (const b of win.querySelectorAll<HTMLElement>('nav .daska')) b.classList.toggle('glavna', b.dataset.act === main);
     cell('time', `${m} min ${s} s`);
     this.$('.nagrada').textContent = this.reward ? `${info.boss ? ({ rim: 'Cezar nevoljko', britanija: 'Čajomir', amerika: 'Mika', noc: 'Kleopatra', sjever: 'Sigrun', grcka: 'Princeza Talija', obrana: 'Čajomir', istok: 'Carica' }[world.id] ?? 'Kleopatra') : 'Čudomiks'} vam daruje ${this.reward} sestercija. U novčaniku ih je sada ${progress.wallet}.` : `U novčaniku je ${progress.wallet} sestercija.`;
+    if (this.total) {
+      // Priča o završetku opet se smije prikazati i u sljedećem prolasku.
+      app.progress.reset();
+      this.$('.nagrada').textContent = `Cijela igra je prijeđena! Skupljeno: ${this.total.coins} novčića i ${this.total.amulets} amuleta. Sve kreće od nule, pa igraj opet.`;
+    }
+    for (const b of win.querySelectorAll<HTMLElement>('nav .daska')) {
+      const fresh = b.dataset.act === 'main-menu';
+      if (this.total) { b.hidden = !fresh; b.classList.toggle('glavna', fresh); } else if (fresh) b.hidden = true; else if (b.dataset.act === 'map' || b.dataset.act === 'restart') b.hidden = false;
+    }
     this.show('win');
   }
 

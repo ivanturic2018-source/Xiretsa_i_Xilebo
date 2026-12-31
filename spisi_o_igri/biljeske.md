@@ -12,7 +12,7 @@ Stanje na dan 29. prosinca 2026. Plan igre je u [Xiretsa_i_Xilebo_prompt.md](Xir
 | 4 | Izbornici, karta, grafika, zvuk, optimizacija | napravljeno, **čeka provjeru na pravom mobitelu** |
 | 5 | Svjetovi 2–9 | **Svjetovi 2 i 3 gotovi i odigrani, Svjetovi 4–9 napravljeni i čekaju tvoju probu** |
 
-Igra se od prologa do kraja Dalekog istoka: 91 level. To je svih 9 svjetova. Svih 381 automatskih testova prolazi.
+Igra se od prologa do kraja Dalekog istoka: 91 level. To je svih 9 svjetova. Svih 382 automatskih testova prolazi.
 
 ---
 
@@ -147,6 +147,8 @@ Igra se od prologa do kraja Dalekog istoka: 91 level. To je svih 9 svjetova. Svi
 - [x] Neprijatelji za četvrtinu izdržljiviji, bossovi za polovicu; svi primijete junaka izdaleka i krenu za njim (`AGGRO`)
 - [x] Baklje uvijek stoje na tlu ili polici, a stabla, jarboli, bambusi, zvona i tende imaju stup do dna provalije
 - [x] „Glavni izbornik“ na dnu pauze umjesto „Od kontrolne točke“
+- [x] Nakon pobjede na zadnjem levelu (9-10) napredak se vraća na nulu, pa se igra može igrati ispočetka; postavke ostaju
+- [x] Na mobitelu je „Nova igra“ dolje lijevo
 - [x] Cijeli zaslon na mobitelu: uključi se s „Igraj“, a postoji i gumb; na iPhoneu preko ikone na početnom zaslonu
 - [x] Šljem štiti od skoka na glavu: legionar, štitonoša, bacač, gladijator, grmalj i viking
 - [x] Cilj vrijedi tek kad je zadnji dio levela počišćen; brojač i strelica pokazuju koga još nema, a potjera tada stane

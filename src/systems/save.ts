@@ -161,6 +161,13 @@ export class Progress {
     return { ok: true };
   }
   setting<K extends keyof Settings>(key: K, value: Settings[K]) { this.data.settings[key] = value; this.write(); }
+  /** Kraj cijele igre: vrati što je sve skupljeno, a napredak kreće od nule. */
+  completeGame() {
+    const count = (lists: Record<string, number[]>) => Object.values(lists).reduce((n, l) => n + l.length, 0);
+    const { coins, amulets } = this.data, sum = { coins: count(coins), amulets: count(amulets) };
+    this.reset();
+    return sum;
+  }
   /** Nova igra: briše napredak, a postavke zadržava. */
   reset() {
     this.data = { ...emptySave(), settings: this.data.settings };

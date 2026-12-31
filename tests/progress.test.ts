@@ -134,6 +134,13 @@ describe('spremanje', () => {
     expect(p.status).toBe('ok'); expect(p.data.upgrades).toEqual({ mac: 4, oklop: 4, zdravlje: 1 }); expect(p.wallet).toBe(1200 - 450 - 450 - 100);
     p.collect('coins', 'a', 1); expect(new Progress(store).data.upgrades.mac).toBe(4); // samo jednom
   });
+  it('nakon kraja cijele igre sve je na nuli, a postavke ostaju', () => {
+    const p = new Progress(store);
+    p.collect('coins', '9-9', 1); p.collect('amulets', '9-9', 2); p.reward('9-10', 300); p.finish('9-10', 60); p.buy('mac'); p.setting('music', 2);
+    expect(p.completeGame()).toEqual({ coins: 1, amulets: 1 });
+    const again = new Progress(store);
+    expect(again.isFresh).toBe(true); expect(again.wallet).toBe(0); expect(again.data.upgrades.mac).toBe(0); expect(again.data.settings.music).toBe(2);
+  });
   it('nagrada svakog bossa ostaje valjana i nakon ponovnog pokretanja', () => {
     for (let w = 1; w <= 9; w++) {
       store = new Memory();

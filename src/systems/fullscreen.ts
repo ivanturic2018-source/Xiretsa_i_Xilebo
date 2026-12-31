@@ -15,7 +15,6 @@ export class Fullscreen {
 
   constructor() {
     for (const type of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(type, () => {
-      if (!active()) this.declined = true;
       this.onChange();
     });
   }
@@ -34,5 +33,5 @@ export class Fullscreen {
   }
   /** Pri početku igre na dodirnom uređaju. */
   auto() { if (!this.declined && !installed() && matchMedia('(pointer: coarse)').matches) void this.enter(); }
-  toggle() { if (active()) void (doc.exitFullscreen ? doc.exitFullscreen() : doc.webkitExitFullscreen?.()); else void this.enter(); }
+  toggle() { if (active()) { this.declined = true; void (doc.exitFullscreen ? doc.exitFullscreen() : doc.webkitExitFullscreen?.()); } else void this.enter(); }
 }
