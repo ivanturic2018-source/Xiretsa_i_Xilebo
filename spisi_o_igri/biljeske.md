@@ -147,6 +147,7 @@ Igra se od prologa do kraja Dalekog istoka: 91 level. To je svih 9 svjetova. Svi
 - [x] Neprijatelji za četvrtinu izdržljiviji, bossovi za polovicu; svi primijete junaka izdaleka i krenu za njim (`AGGRO`)
 - [x] Baklje uvijek stoje na tlu ili polici, a stabla, jarboli, bambusi, zvona i tende imaju stup do dna provalije
 - [x] „Glavni izbornik“ na dnu pauze umjesto „Od kontrolne točke“
+- [x] Cijeli zaslon na mobitelu: uključi se s „Igraj“, a postoji i gumb; na iPhoneu preko ikone na početnom zaslonu
 - [x] Šljem štiti od skoka na glavu: legionar, štitonoša, bacač, gladijator, grmalj i viking
 - [x] Cilj vrijedi tek kad je zadnji dio levela počišćen; brojač i strelica pokazuju koga još nema, a potjera tada stane
 - [x] Žute oči u mraku prate prave oči svake vrste, u svakoj pozi

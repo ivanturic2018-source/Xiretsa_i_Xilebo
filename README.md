@@ -4,6 +4,8 @@
 
 **Igraj odmah:** https://ivanturic2018-source.github.io/Xiretsa_i_Xilebo/
 
+Na mobitelu se igra otvori preko cijelog zaslona čim pritisneš „Igraj“. Na iPhoneu je prvo dodaj na početni zaslon (Podijeli, pa „Dodaj na početni zaslon“) i pokreni odande.
+
 ## Pokretanje
 
 Potreban je [Node.js](https://nodejs.org) 22 ili noviji.

@@ -54,6 +54,9 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .ikona svg { width: 100%; height: 100%; fill: var(--tekst); display: block; }
 .ikona:hover { --rub: var(--zlato); }
 
+.ikone { display: flex; gap: 14px; }
+.naslov .puni { position: fixed; top: calc(var(--rub-g) + 3px); right: calc(var(--rub-d) + 3px); }
+
 /* Tekst u igri */
 .savjet, .obavijest { position: absolute; left: 50%; translate: -50% 0; margin: 0; text-wrap: balance; text-align: center; width: max-content; }
 .savjet { --boja: rgb(23 26 48 / 0.88); top: calc(var(--rub-g) + 3px); max-width: min(600px, 100vw - 470px); padding: 9px 20px 12px; font-size: clamp(21px, 2.8vh + 9px, 30px); line-height: 1.25; }

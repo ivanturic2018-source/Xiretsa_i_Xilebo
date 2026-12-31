@@ -8,6 +8,7 @@ import { COINS } from '../config/economy';
 import { ControlsScreen, SettingsScreen } from './Settings';
 import { Shop } from './Shop';
 import { Story } from './Story';
+import { Fullscreen } from '../systems/fullscreen';
 import type { Button, Device } from '../systems/input';
 
 const LABELS: Record<Exclude<Device, 'keys'>, Record<string, string>> = {
@@ -47,7 +48,8 @@ export class Ui {
           </div>
           <div class="napitak" role="img" hidden><img alt="" /><div class="traka"><i></i></div><b></b></div>
         </div>
-        <button class="ikona" data-act="pause" aria-label="Pauza"><svg viewBox="0 0 40 40"><path shape-rendering="crispEdges" d="M10 10h8v20h-8zM22 10h8v20h-8z"/></svg></button>
+        <div class="ikone"><button class="ikona puni" data-act="fullscreen"><svg viewBox="0 0 40 40"><path shape-rendering="crispEdges"/></svg></button>
+        <button class="ikona" data-act="pause" aria-label="Pauza"><svg viewBox="0 0 40 40"><path shape-rendering="crispEdges" d="M10 10h8v20h-8zM22 10h8v20h-8z"/></svg></button></div>
       </div>
       <div class="pravilo" hidden><img alt="" /><span></span><div class="traka"><i></i></div></div>
       <div class="sef" role="img" hidden><span>Zavidotep</span><div class="traka"><i></i></div></div>
@@ -69,6 +71,7 @@ export class Ui {
       <section class="zaslon naslov" data-screen="title" hidden>
         <h1><span class="mali">Xiretsa</span> <span class="i">i</span> <span class="golemi">Xilebo</span></h1>
         <nav><button class="daska glavna" data-act="play">Igraj</button><button class="daska" data-act="shop">Trgovina</button><button class="daska" data-act="settings">Postavke</button><button class="daska" data-act="help">Kontrole</button></nav>
+        <button class="ikona puni" data-act="fullscreen"><svg viewBox="0 0 40 40"><path shape-rendering="crispEdges"/></svg></button>
         <button class="tekst-gumb nova" data-act="reset" hidden>Nova igra</button>
       </section>
       <section class="zaslon karta" data-screen="map" aria-label="Karta" hidden></section>
@@ -106,7 +109,7 @@ export class Ui {
       </section>
       <output class="fps" hidden></output>
       <div class="zavjesa" aria-hidden="true"></div>
-      <div class="okreni" role="alert"><svg viewBox="0 0 30 22" shape-rendering="crispEdges"><path fill="#4a5580" d="M3 7h24v1h1v12h-1v1h-24v-1h-1v-12h1zM11 3h1v-1h6v1h1v-1h1v3h-3v-1h1v-1h-6v1h-1z"/><path fill="#f0b94a" d="M4 9h20v10h-20z"/></svg><p>Okreni uređaj vodoravno za igru.</p></div>`;
+      <div class="okreni" role="alert"><svg viewBox="0 0 30 22" shape-rendering="crispEdges"><path fill="#4a5580" d="M3 7h24v1h1v12h-1v1h-24v-1h-1v-12h1zM11 3h1v-1h6v1h1v-1h1v3h-3v-1h1v-1h-6v1h-1z"/><path fill="#f0b94a" d="M4 9h20v10h-20z"/></svg><p>Okreni uređaj vodoravno za igru.</p><button class="daska glavna" data-act="fullscreen" hidden>Cijeli zaslon</button></div>`;
 
     root.addEventListener('click', (e) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
@@ -126,11 +129,26 @@ export class Ui {
     this.shop = new Shop(this.$('.trgovina'));
     this.map = new WorldMap(this.$('.karta'));
     this.bindTouch();
+    this.full.onChange = () => this.renderFull();
+    this.renderFull();
+  }
+
+  private full = new Fullscreen();
+  private renderFull() {
+    const { on, supported, useful } = this.full;
+    for (const b of this.root.querySelectorAll<HTMLElement>('.puni')) {
+      b.hidden = !useful;
+      b.setAttribute('aria-label', on ? 'Izađi iz cijelog zaslona' : 'Cijeli zaslon');
+      b.querySelector('path')!.setAttribute('d', on ? 'M14 8h4v10h-10v-4h6zM22 8h4v6h6v4h-10zM8 22h10v10h-4v-6h-6zM22 22h10v4h-6v6h-4z' : 'M8 8h10v4h-6v6h-4zM22 8h10v10h-4v-6h-6zM8 22h4v6h6v4h-10zM28 22h4v10h-10v-4h6z');
+    }
+    this.$('.okreni button').hidden = !supported || on;
   }
 
   private act(name: string) {
     app.audio.unlock();
+    if (['play', 'go', 'next-level', 'resume', 'restart'].includes(name)) this.full.auto();
     switch (name) {
+      case 'fullscreen': if (this.full.supported) this.full.toggle(); else this.toast('Na iPhoneu: Podijeli, pa „Dodaj na početni zaslon“. Odande se igra otvara preko cijelog zaslona.', 7000); break;
       // Uvod se sam prikazuje samo jednom; dok prolog nije prijeđen, karta bi bila prazna.
       case 'play': {
         const begin = () => (LEVELS[0].id in app.progress.data.done ? this.openMap() : this.actions.play());
@@ -334,12 +352,12 @@ export class Ui {
     }));
   }
 
-  toast(text: string) {
+  toast(text: string, time = 2400) {
     const el = this.$('.obavijest');
     el.textContent = text;
     el.hidden = false;
     clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => (el.hidden = true), 2400);
+    this.toastTimer = window.setTimeout(() => (el.hidden = true), time);
   }
   setFps(fps: number | null) { const el = this.$('.fps'); el.hidden = fps === null; if (fps !== null) el.textContent = `${fps} FPS`; }
   curtain(closed: boolean) { this.root.classList.toggle('zatvoreno', closed); }

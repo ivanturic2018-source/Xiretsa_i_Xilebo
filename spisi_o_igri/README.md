@@ -53,6 +53,7 @@ Posebna moć: **Xiretsa** kliže. **Xilebo** na tlu zaleti šake u zid, a u zrak
 - `src/config/balance.ts`: `POT` (napitak iz vrča), `hardness` (težina od početka do kraja svijeta), `toughness` (izdržljivost neprijatelja po svjetovima), `TRIALS`, `KOLOS`, `BARREL`, `CARINIK`
 - `src/config/music.ts`: skladbe zapisane notama; `src/systems/music.ts` ih svira
 - `src/config/controls.ts`: zadane tipke
+- `src/systems/fullscreen.ts` i `public/igra.webmanifest`: cijeli zaslon i instalacija na početni zaslon mobitela
 - `src/systems/quality.ts`: spušta razlučivost ako uređaj ne stiže 60 sličica
 - `src/config/theme.ts`: boje svijeta
 - `src/art`: svi crteži, piksel po piksel (`props.ts` predmeti i biljke, `palette.ts` boje). Crtež se izradi tek kad prvi put zatreba

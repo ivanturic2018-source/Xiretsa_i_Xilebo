@@ -102,6 +102,8 @@ const game = new Phaser.Game({
 });
 game.events.once('ready', fit);
 addEventListener('resize', fit);
+// Neki mobiteli novu veličinu jave tek kad traka preglednika do kraja nestane.
+for (const type of ['fullscreenchange', 'webkitfullscreenchange', 'orientationchange']) addEventListener(type, () => { fit(); setTimeout(fit, 350); }, true);
 let shownFps = 0;
 game.events.on('prestep', (_time: number, ms: number) => {
   if (app.mode === 'playing' && !document.hidden) { if (quality.feed(ms)) fit(); }
