@@ -25,7 +25,8 @@ export function source(name: string): HTMLCanvasElement {
   return s;
 }
 
-export interface Rect { x: number; y: number; w: number; h: number }
+/** `version` se mijenja kad se dio slike ponovno nacrta. */
+export interface Rect { x: number; y: number; w: number; h: number; version?: number }
 
 export function canvas(w: number, h: number) {
   const el = document.createElement('canvas');

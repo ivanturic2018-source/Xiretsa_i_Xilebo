@@ -1,3 +1,4 @@
+import { app } from '../app';
 import { HERO_PIXEL, SWORD, type HeroId } from '../config/balance';
 import { RIGS, type RigSpec } from '../config/rigs';
 import { canvas, partPainter, pixelateHalf, softenInk, type Rect } from '../systems/pixel';
@@ -17,6 +18,8 @@ const WHOLE: Rect = { x: 0, y: 0, w: FRAME.w, h: FRAME.h };
 const SAMPLES = 2;
 /** Animacija ide u 30 sličica u sekundi: štedi mobitel i pristaje stilu. */
 const FRAME_TIME = 1 / 30;
+/** Na sporom uređaju junak se crta rjeđe; kretanje ostaje jednako glatko. */
+const SLOW_FRAME = 1 / 20;
 
 interface Limb { x: number; y: number; rot: number; sx: number; sy: number }
 
@@ -36,6 +39,7 @@ export class HeroView {
   readonly small = canvas(FRAME.w, FRAME.h);
   /** Dio slike u kojem je lik nacrtan; ostatak je prazan. */
   region: Rect = WHOLE;
+  private version = 0;
   private g: CanvasRenderingContext2D;
   private out: CanvasRenderingContext2D;
   private pose: Pose = { ...REST };
@@ -89,9 +93,10 @@ export class HeroView {
     if ((p.facing < 0) !== this.flipX) this.sinceDraw = 1;
     this.x = x; this.feet = feet; this.flipX = p.facing < 0;
     this.sinceDraw += dt;
-    if (this.sinceDraw < FRAME_TIME) return;
+    if (this.sinceDraw < (app.lite ? SLOW_FRAME : FRAME_TIME)) return;
     this.sinceDraw = 0;
-    this.region = attacking || p.action !== 'none' || p.crouched || this.flip > 0 || Math.abs(this.pose.rot) > 0.4 || p.stun > 0 || mood === 'win' ? WHOLE : CALM;
+    const box = attacking || p.action !== 'none' || p.crouched || this.flip > 0 || Math.abs(this.pose.rot) > 0.4 || p.stun > 0 || mood === 'win' ? WHOLE : CALM;
+    this.region = { ...box, version: ++this.version };
     this.draw(attacking && this.hero === 'xiretsa');
   }
 

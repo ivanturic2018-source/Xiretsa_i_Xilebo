@@ -59,13 +59,13 @@ export class Ui {
       <div class="dodir" hidden>
         <div class="lijevo">
           <span class="gumb" data-btn="left">${ARROW(-90)}</span>
-          <span class="gumb" data-btn="jump">${ARROW(0)}</span>
           <span class="gumb" data-btn="right">${ARROW(90)}</span>
         </div>
         <div class="desno">
-          <span class="gumb" data-btn="swap"><img alt="" /></span>
           <span class="gumb" data-btn="special"><b>Moć</b></span>
+          <span class="gumb" data-btn="swap"><img alt="" /></span>
           <span class="gumb veliki" data-btn="attack"><img alt="" /></span>
+          <span class="gumb veliki" data-btn="jump">${ARROW(0)}</span>
         </div>
       </div>
       <section class="zaslon naslov" data-screen="title" hidden>
@@ -393,8 +393,8 @@ export class Ui {
   }
 
   /**
-   * Svaki prst ima svoj gumb i smije kliziti s jednoga na drugi. Prst koji s
-   * lijeve ili desne strelice sklizne na skok drži oboje: trči i skače.
+   * Svaki prst ima svoj gumb i smije kliziti s jednoga na drugi: lijevi palac
+   * trči, a desni skače, udara i koristi moć.
    */
   private bindTouch() {
     const pad = this.$('.dodir');
@@ -402,8 +402,6 @@ export class Ui {
     const set = (id: number, el: HTMLElement | null) => {
       const old = fingers.get(id) ?? null;
       if (old === el) return;
-      app.input.up(`skok${id}`);
-      this.$('[data-btn="jump"]').classList.remove('stisnut');
       app.input.up(`prst${id}`);
       if (el) { fingers.set(id, el); app.input.down(`prst${id}`, el.dataset.btn as Button); navigator.vibrate?.(8); }
       else fingers.delete(id);
@@ -423,12 +421,8 @@ export class Ui {
     });
     addEventListener('pointermove', (e) => {
       if (!fingers.has(e.pointerId)) return;
-      const el = under(e), now = fingers.get(e.pointerId)!, jump = this.$('[data-btn="jump"]');
-      const running = now.dataset.btn === 'left' || now.dataset.btn === 'right';
-      if (running && (el === jump || el === now)) {
-        if (el === jump) app.input.down(`skok${e.pointerId}`, 'jump'); else app.input.up(`skok${e.pointerId}`);
-        jump.classList.toggle('stisnut', el === jump || [...fingers.values()].includes(jump));
-      } else if (el) set(e.pointerId, el);
+      const el = under(e);
+      if (el) set(e.pointerId, el);
     });
     for (const type of ['pointerup', 'pointercancel'] as const) addEventListener(type, (e) => set(e.pointerId, null));
     pad.addEventListener('contextmenu', (e) => e.preventDefault());

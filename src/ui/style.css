@@ -93,20 +93,17 @@ h2 { font-size: clamp(46px, 11vh, 88px); text-align: center; color: var(--zlato)
 .tablica p { margin: 10px 0 4px; }
 .vrijeme { margin: 0; padding: 12px 24px 14px; font-size: 27px; text-align: center; max-width: 90vw; }
 
-/* Dodirni gumbi: skok je između strelica, malo iznad njih */
+/* Dodirni gumbi: lijevo kretanje, desno skok u kutu, udarac do njega, a iznad njih moć i zamjena */
 .dodir, .primjer { --g: calc(clamp(58px, 17vh, 92px) * var(--gumb-mjera, 1)); }
 .dodir .lijevo, .dodir .desno { position: absolute; bottom: var(--rub-b); display: flex; align-items: end; gap: 16px; padding: 3px; }
-.dodir .lijevo { left: var(--rub-l); gap: 10px; }
-.dodir .desno { right: var(--rub-d); }
+.dodir .lijevo { left: var(--rub-l); gap: 20px; }
+.dodir .desno { right: var(--rub-d); display: grid; grid-template-columns: auto auto; justify-items: center; gap: 18px; }
 .gumb { --boja: rgb(23 26 48 / calc(var(--gumb-proz, 0.65) * 0.95)); --rub: rgb(243 236 216 / calc(var(--gumb-proz, 0.65) * 0.85)); position: relative; display: grid; place-items: center; width: var(--g); height: var(--g); touch-action: none; }
 .gumb::after { content: ''; position: absolute; inset: -8px; }
 .gumb svg { width: 60%; fill: var(--tekst); opacity: calc(0.35 + var(--gumb-proz, 0.65) * 0.65); }
 .gumb img, .gumb b { opacity: calc(0.35 + var(--gumb-proz, 0.65) * 0.65); }
 .gumb img { pointer-events: none; }
 .gumb b { font-size: calc(var(--g) * 0.4); font-weight: 400; translate: 0 -2px; }
-.gumb[data-btn='jump'] { margin-bottom: calc(var(--g) * 0.6); }
-.gumb[data-btn='jump']::after { inset: -8px -5px 0; }
-.gumb[data-btn='swap'] { position: absolute; right: 3px; bottom: calc(var(--g) * 1.45); }
 .gumb.veliki { width: calc(var(--g) * 1.2); height: calc(var(--g) * 1.2); }
 .gumb.stisnut { --boja: rgb(240 185 74 / 0.8); --rub: #ffe39a; }
 
@@ -193,7 +190,7 @@ h2 { font-size: clamp(46px, 11vh, 88px); text-align: center; color: var(--zlato)
 @media (max-height: 480px) {
   .opis, .slika { display: none; }
   /* Obavijest stane između dodirnih gumba. */
-  .obavijest { bottom: calc(var(--rub-b) + 2px); max-width: calc(100vw - 470px); padding: 5px 14px 7px; font-size: 20px; line-height: 1.05; }
+  .obavijest { bottom: calc(var(--rub-b) + 2px); max-width: calc(100vw - 480px); padding: 5px 14px 7px; font-size: 20px; line-height: 1.05; }
   [data-screen='win'] nav, [data-screen='defeat'] nav, [data-screen='reset'] nav { flex-direction: row; }
   [data-screen='win'] .daska, [data-screen='defeat'] .daska, [data-screen='reset'] .daska { min-width: 0; font-size: 21px; padding-inline: 16px; }
 }

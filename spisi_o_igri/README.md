@@ -29,7 +29,7 @@ Zadane tipke; sve se mogu promijeniti u igri, pod „Kontrole“.
 | Radnja | Tipkovnica i miš | Mobitel | Gamepad |
 |---|---|---|---|
 | Kretanje | A/D ili ← → | strelice lijevo | lijeva gljivica |
-| Skok | razmak, W ili ↑ | strelica gore, između lijeve i desne | A |
+| Skok | razmak, W ili ↑ | strelica gore, desno dolje | A |
 | Udarac (Xiretsa mač, Xilebo šake) | lijevi klik, F ili J | mač ili šaka | X |
 | Posebna moć | E, S ili ↓ | „Moć“ | B |
 | Promjena junaka | Q ili Tab | lice junaka | Y |

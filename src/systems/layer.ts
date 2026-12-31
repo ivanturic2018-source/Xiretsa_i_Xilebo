@@ -10,8 +10,8 @@ export class FineLayer {
   private g = this.el.getContext('2d')!;
   /** Piksela uređaja po jedinici svijeta. */
   private scale = 1;
-  private enlarged = canvas(1, 1);
-  private patch = canvas(1, 1);
+  /** Uvećana slika junaka; obnavlja se samo kad se on ponovno nacrta. */
+  private enlarged = new WeakMap<HTMLCanvasElement, { el: HTMLCanvasElement; version: number; up: number }>();
   /** Nepomične sličice (neprijatelji, druid, natpisi) već uvećane na veličinu zaslona. */
   private ready = new WeakMap<HTMLCanvasElement, { size: number; el: HTMLCanvasElement }>();
 
@@ -65,15 +65,12 @@ export class FineLayer {
 
   /** Isječak slike svijeta, u pikselima svijeta, točno preko istog mjesta na platnu igre. */
   crop(img: HTMLCanvasElement, sx: number, sy: number, w: number, h: number, x: number, y: number) {
-    const { g } = this, s = this.scale, up = Math.ceil(PIXEL * s) + 1, big = this.patch;
-    if (big.width < w * up || big.height < h * up) { big.width = w * up; big.height = h * up; }
-    const b = big.getContext('2d')!;
-    b.clearRect(0, 0, w * up, h * up);
-    b.imageSmoothingEnabled = false;
-    b.drawImage(img, sx, sy, w, h, 0, 0, w * up, h * up);
+    const { g } = this, s = this.scale;
+    // Bez pomoćnog platna: prebacivanje s platna na platno mobitelima je najskuplje.
+    if ((x + w * PIXEL) * s < 0 || x * s > this.el.width || (y + h * PIXEL) * s < 0 || y * s > this.el.height) return;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.imageSmoothingEnabled = true;
-    g.drawImage(big, 0, 0, w * up, h * up, x * s, y * s, w * PIXEL * s, h * PIXEL * s);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(img, sx, sy, w, h, x * s, y * s, w * PIXEL * s, h * PIXEL * s);
   }
 
   private scaled(img: HTMLCanvasElement, size: number) {
@@ -112,13 +109,18 @@ export class FineLayer {
     const whole = Math.abs(size - Math.round(size)) < 0.02;
     let source = img, from = part;
     if (!whole) {
-      const up = Math.ceil(size) + 1, big = this.enlarged;
-      if (big.width < part.w * up || big.height < part.h * up) { big.width = Math.max(big.width, part.w * up); big.height = Math.max(big.height, part.h * up); }
-      const b = big.getContext('2d')!;
-      b.clearRect(0, 0, part.w * up + 2, part.h * up + 2);
-      b.imageSmoothingEnabled = false;
-      b.drawImage(img, part.x, part.y, part.w, part.h, 0, 0, part.w * up, part.h * up);
-      source = big;
+      const up = Math.ceil(size) + 1;
+      let big = this.enlarged.get(img);
+      if (!big) this.enlarged.set(img, (big = { el: canvas(1, 1), version: -1, up: 0 }));
+      if (big.version !== part.version || big.up !== up) {
+        big.version = part.version ?? -1; big.up = up;
+        if (big.el.width < part.w * up || big.el.height < part.h * up) { big.el.width = Math.max(big.el.width, part.w * up); big.el.height = Math.max(big.el.height, part.h * up); }
+        const b = big.el.getContext('2d')!;
+        b.clearRect(0, 0, part.w * up + 2, part.h * up + 2);
+        b.imageSmoothingEnabled = false;
+        b.drawImage(img, part.x, part.y, part.w, part.h, 0, 0, part.w * up, part.h * up);
+      }
+      source = big.el;
       from = { x: 0, y: 0, w: part.w * up, h: part.h * up };
     }
     g.imageSmoothingEnabled = !whole;

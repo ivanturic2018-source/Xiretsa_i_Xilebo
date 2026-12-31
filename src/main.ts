@@ -55,7 +55,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 addEventListener('blur', pause);
 portrait.addEventListener('change', () => { if (portrait.matches) pause(); });
 
-const quality = new Quality();
+const touch = matchMedia('(pointer: coarse)').matches;
+/** Mobitel kreće sa sniženom razlučivosti: na malom zaslonu razlika se jedva vidi, a posla je upola manje. */
+const quality = new Quality(touch ? 1 : 0);
+/** Najviša visina sloja s likovima po stupnju kvalitete, u pikselima uređaja. */
+const SHARP = [Infinity, 720, 540, 400];
 
 /**
  * Svijet se crta u mreži piksela koji na zaslonu smiju imati i necijelu
@@ -67,9 +71,8 @@ function layout() {
   // Koliko piksela uređaja pokriva jedan piksel svijeta.
   let k = Math.max(1, Math.ceil(h / 250) * (PIXEL / 3));
   if (app.mode === 'title') k *= 1.35;
-  const touch = matchMedia('(pointer: coarse)').matches;
   // Na sporijem uređaju oba platna dobiju manju razlučivost; razmjeri slike ostaju isti.
-  const m = Math.min(Math.ceil(k - 0.01), quality.level ? 2 : touch ? 3 : 6);
+  const m = Math.min(Math.ceil(k - 0.01), [6, 2, 2, 1][quality.level]);
   const even = (n: number) => Math.ceil(n / k / 2) * 2;
   return { width: even(w), height: even(h), k, m };
 }
@@ -79,7 +82,9 @@ function fit() {
   game.scale.resize(s.width * s.m, s.height * s.m);
   const fine = app.fine.el;
   if (!fine.parentNode) { fine.className = 'likovi'; area.append(fine); }
-  const sharp = [1, 0.75, 0.55][quality.level];
+  app.lite = quality.level > 1;
+  game.canvas.style.imageRendering = s.m === 1 ? 'pixelated' : '';
+  const sharp = Math.min(1, SHARP[quality.level] / (s.height * s.k));
   app.fine.resize(Math.round(s.width * s.k * sharp), Math.round(s.height * s.k * sharp), (s.k * sharp) / PIXEL);
   for (const el of [game.canvas, fine]) {
     el.style.width = `${s.width * css}px`;
@@ -94,6 +99,7 @@ const game = new Phaser.Game({
   width: first.width * first.m,
   height: first.height * first.m,
   pixelArt: true,
+  powerPreference: 'high-performance',
   backgroundColor: '#33639f',
   scale: { mode: Phaser.Scale.NONE },
   input: { mouse: false, touch: false, keyboard: false, gamepad: false },

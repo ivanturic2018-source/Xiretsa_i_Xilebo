@@ -12,7 +12,7 @@ Stanje na dan 29. prosinca 2026. Plan igre je u [Xiretsa_i_Xilebo_prompt.md](Xir
 | 4 | Izbornici, karta, grafika, zvuk, optimizacija | napravljeno, **čeka provjeru na pravom mobitelu** |
 | 5 | Svjetovi 2–9 | **Svjetovi 2 i 3 gotovi i odigrani, Svjetovi 4–9 napravljeni i čekaju tvoju probu** |
 
-Igra se od prologa do kraja Dalekog istoka: 91 level. To je svih 9 svjetova. Svih 382 automatskih testova prolazi.
+Igra se od prologa do kraja Dalekog istoka: 91 level. To je svih 9 svjetova. Svih 383 automatskih testova prolazi.
 
 ---
 
@@ -132,7 +132,7 @@ Igra se od prologa do kraja Dalekog istoka: 91 level. To je svih 9 svjetova. Svi
 ### Sučelje i kontrole
 - [x] Naslov, karta, trgovina, pauza, kraj levela, poraz, postavke, kontrole
 - [x] Tipkovnica i miš, dodir i gamepad; promjena tipki u igri
-- [x] Na mobitelu je skok između strelica; veličina i vidljivost gumba se podešavaju
+- [x] Na mobitelu je skok desno dolje, uz udarac, a lijevo je samo kretanje; veličina i vidljivost gumba se podešavaju
 - [x] Teren se crta postupno; igra sama spušta razlučivost ako uređaj ne stiže
 
 ---
@@ -149,6 +149,7 @@ Igra se od prologa do kraja Dalekog istoka: 91 level. To je svih 9 svjetova. Svi
 - [x] „Glavni izbornik“ na dnu pauze umjesto „Od kontrolne točke“
 - [x] Nakon pobjede na zadnjem levelu (9-10) napredak se vraća na nulu, pa se igra može igrati ispočetka; postavke ostaju
 - [x] Na mobitelu je „Nova igra“ dolje lijevo
+- [x] Ubrzanje za mobitel: crta se samo ono blizu kamere, bez pomoćnih platna, a kvaliteta se sama spušta u tri stupnja (`quality.ts`)
 - [x] Cijeli zaslon na mobitelu: uključi se s „Igraj“, a postoji i gumb; na iPhoneu preko ikone na početnom zaslonu
 - [x] Šljem štiti od skoka na glavu: legionar, štitonoša, bacač, gladijator, grmalj i viking
 - [x] Cilj vrijedi tek kad je zadnji dio levela počišćen; brojač i strelica pokazuju koga još nema, a potjera tada stane

@@ -64,15 +64,20 @@ describe('postavke', () => {
 describe('čuvar glatkoće', () => {
   const run = (q: Quality, ms: number, n: number) => { let changes = 0; for (let i = 0; i < n; i++) if (q.feed(ms)) changes++; return changes; };
   it('na brzom uređaju ne dira ništa', () => { const q = new Quality(); expect(run(q, 16.7, 3000)).toBe(0); });
-  it('na sporom spušta razlučivost dok to pomaže, najviše dvaput', () => {
-    const q = new Quality();
-    for (let i = 0; i < 4000; i++) q.feed([44, 32, 25][q.level]);
+  it('mobitel koji padne na 13-15 sličica brzo dođe do najnižeg stupnja', () => {
+    const q = new Quality(1); let t = 0;
+    while (q.level < 3 && t < 60000) { q.feed(70); t += 70; }
+    expect(q.level).toBe(3); expect(t).toBeLessThan(11000);
+  });
+  it('staje čim je slika dovoljno glatka', () => {
+    const q = new Quality(1);
+    for (let i = 0; i < 4000; i++) q.feed([44, 32, 19, 15][q.level]);
     expect(q.level).toBe(2);
   });
-  it('ako uređaj sam ograničava na 30 sličica, vrati punu kvalitetu i miruje', () => {
+  it('ako uređaj sam ograničava na 30 sličica, spusti se samo jednom i miruje', () => {
     const q = new Quality();
-    expect(run(q, 33.3, 5000)).toBe(2);
-    expect(q.level).toBe(0);
+    expect(run(q, 33.3, 5000)).toBe(1);
+    expect(q.level).toBe(1);
   });
   it('jedan dulji zastoj nije razlog za spuštanje', () => { const q = new Quality(); run(q, 16, 200); q.feed(900); expect(run(q, 16, 500)).toBe(0); });
 });

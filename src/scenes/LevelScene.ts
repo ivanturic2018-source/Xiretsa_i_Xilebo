@@ -1027,6 +1027,8 @@ export class LevelScene extends Phaser.Scene {
 
   /** Vlati ispred nogu: isti pikseli terena nacrtaju se još jednom preko čizama. */
   private grassOver(x: number, feet: number, half: number, left: number, top: number) {
+    const sx = x - left;
+    if (sx < -half || sx > this.view().w + half) return;
     const chunk = Math.floor((x - half) / TERRAIN_CHUNK);
     for (const i of new Set([chunk, Math.floor((x + half) / TERRAIN_CHUNK)])) {
       if (!this.textures.exists(`teren-${i}`)) continue;
@@ -1092,7 +1094,7 @@ export class LevelScene extends Phaser.Scene {
     const { fine } = app, a = this.accumulator / PHYSICS.step, mark = source('usklicnik'), spear = source('koplje');
     for (const e of this.world.enemies.list) {
       const shadow = this.enemyShadows.get(e.id)!;
-      if (!e.alive) { shadow.setAlpha(0); continue; }
+      if (!e.alive || Math.abs(e.x - left - this.view().w / 2) > this.view().w / 2 + 260) { shadow.setAlpha(0); continue; }
       const x = e.prevX + (e.x - e.prevX) * a + e.w / 2, feet = e.prevY + (e.y - e.prevY) * a + e.h;
       if (e.state === 'pile') {
         // Hrpa zavoja; pred ustajanje se trese.
@@ -1188,6 +1190,21 @@ export class LevelScene extends Phaser.Scene {
       fine.draw(img, p.x - left, p.y - top, img.width / 2, img.height / 2, false, PIXEL, p.scaleX / PIXEL, p.scaleY / PIXEL);
     }
   }
+  /**
+   * Sve što je daleko od kamere preskače se pri crtanju. Koristi se filtar
+   * kamere, a ne vidljivost, jer nju mijenjaju i sami predmeti.
+   */
+  private cull(viewX: number, half: number) {
+    if (this.cullIn-- > 0 && Math.abs(viewX - this.culledAt) < 90) return;
+    this.cullIn = 8; this.culledAt = viewX;
+    const cam = this.cameras.main.id, reach = half + 260;
+    for (const o of this.children.list as Phaser.GameObjects.Image[]) {
+      if ((o.type !== 'Image' && o.type !== 'TileSprite') || o.scrollFactorX !== 1) continue;
+      const wide = Math.max(o.displayWidth, o.type === 'Image' ? o.displayHeight : 0);
+      o.cameraFilter = o.x + wide < viewX - reach || o.x - wide > viewX + reach ? cam : 0;
+    }
+  }
+  private cullIn = 0; private culledAt = 0;
   private moveCamera(dt: number) {
     const cam = this.cameras.main, p = this.world.player, c = this.cam;
     const moving = Math.abs(p.vx) > 40 ? p.facing * CAMERA.lookAhead : 0;
@@ -1203,6 +1220,7 @@ export class LevelScene extends Phaser.Scene {
     const jolt = () => Math.round((Math.random() * 2 - 1) * quake.power * (quake.left / quake.time)) * PIXEL;
     const viewX = snap(cx) + jolt(), viewY = snap(cy) + jolt();
     cam.setZoom(app.density / PIXEL).centerOn(viewX, viewY);
+    this.cull(viewX, v.w / 2);
     // Vidljivi teren mora biti gotov; ostatak se crta unaprijed, po malo.
     this.terrain.ensure(viewX - v.w / 2 - 60, viewX + v.w / 2 + 60);
     this.terrain.work(cx + v.w, app.mode === 'playing' ? 3.5 : 9);
@@ -1220,6 +1238,8 @@ export class LevelScene extends Phaser.Scene {
     this.defenseView.moveRain(dt, left, top, v.w, v.h, camLeft);
     this.moveFog(left, top, v.w, v.h, camLeft);
     for (const m of this.motes) {
+      m.img.setVisible(!app.lite);
+      if (app.lite) continue;
       const t = this.time.now / 1000 + m.seed;
       const wrap = (n: number, span: number) => ((n % span) + span) % span;
       m.img.setPosition(left + snap(wrap(m.x + t * 13 - camLeft * 0.9, v.w)), top + snap(wrap(m.y + Math.sin(t * 0.8) * 26 - camTop * 0.9, v.h)));

@@ -10,6 +10,8 @@ export type Mode = 'title' | 'playing' | 'paused' | 'defeated' | 'won';
 export interface App {
   mode: Mode;
   shake: boolean;
+  /** Spor uređaj: bez ukrasnih čestica i s rjeđim crtanjem junaka. */
+  lite: boolean;
   progress: Progress;
   /** Level koji se upravo igra. */
   level: string;
@@ -21,4 +23,4 @@ export interface App {
   /** Piksela platna po pikselu svijeta. */
   density: number;
 }
-export const app = { mode: 'title', shake: true, density: 1, level: 'probni-level' } as App;
+export const app = { mode: 'title', shake: true, lite: false, density: 1, level: 'probni-level' } as App;

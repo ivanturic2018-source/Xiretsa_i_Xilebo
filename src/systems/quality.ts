@@ -1,20 +1,22 @@
+/** Najniži stupanj: grublja slika, ali najmanje posla za uređaj. */
+export const LOWEST = 3;
 /**
- * Čuva glatkoću: ako uređaj dulje ne stiže 60 sličica u sekundi, spušta
- * razlučivost za jedan stupanj. Ako to ništa ne ubrza, znači da uređaj sam
- * ograničava prikaz (npr. štednja baterije na 30 sličica), pa se kvaliteta
- * vraća i više ne dira.
+ * Čuva glatkoću: čim uređaj ne stiže oko 48 sličica u sekundi, spušta
+ * razlučivost za stupanj, sve do najnižeg. Ako prikaz stoji na 30 sličica i
+ * spuštanje ništa ne ubrza, uređaj ga sam ograničava (štednja baterije), pa se
+ * dalje ne spušta. Sporije od toga uvijek se nastavlja spuštati.
  */
 export class Quality {
-  /** 0 = puna, 1 = snižena, 2 = najniža. */
-  level = 0;
   fps = 60;
-  private slow = 0;
   private frames = 0;
-  private skip = 90;
+  private skip = 40;
   private total = 0;
   /** Prosjek prije zadnjeg spuštanja, za usporedbu. */
   private before = 0;
   private settled = false;
+
+  /** 0 = puna (računalo), 1 = početna na mobitelu, 2 = snižena, 3 = najniža. */
+  constructor(public level = 0) {}
 
   /** Vraća true kad treba promijeniti razlučivost. */
   feed(ms: number): boolean {
@@ -24,24 +26,17 @@ export class Quality {
     if (this.skip > 0) { this.skip--; return false; }
     this.frames++;
     this.total += ms;
-    if (ms > 21) this.slow++;
-    if (this.frames < 150) return false;
-    const poor = this.slow / this.frames > 0.4, average = this.total / this.frames;
-    this.frames = this.slow = this.total = 0;
-    if (this.settled) return false;
-    if (this.before && average > this.before * 0.9) {
-      this.level--;
-      this.settled = true;
-      this.rest();
-      return true;
-    }
-    this.before = 0;
-    if (!poor || this.level >= 2) return false;
+    // Oko sekunde i pol; na sporom uređaju ne čeka se dulje od toga.
+    if (this.total < 1500) return false;
+    const average = this.total / this.frames;
+    this.frames = this.total = 0;
+    if (this.before && average > 30 && average < 36 && average > this.before * 0.92) this.settled = true;
     this.before = average;
+    if (average < 21 || this.level >= LOWEST || (this.settled && average < 36)) return false;
     this.level++;
     this.rest();
     return true;
   }
   /** Poziva se na početku levela, dok se još crta teren. */
-  rest() { this.skip = 90; this.frames = this.slow = this.total = 0; }
+  rest() { this.skip = 40; this.frames = this.total = 0; }
 }
